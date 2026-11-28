@@ -27,64 +27,52 @@ notown/
 │           ├── reviews.js  ← Reviews & complaints logic
 │           └── dashboard.js← Dashboard: uploads + history
 │
-└── backend/                ← PHP API (place in htdocs)
-    ├── api/
-    │   ├── config.php      ← DB connection, helpers, CORS
-    │   ├── auth.php        ← Register / Login / Logout / Me
-    │   ├── courses.php     ← Departments & courses
-    │   ├── notes.php       ← Upload / List / Download-ZIP / Delete
-    │   └── reviews.php     ← Reviews & complaints
-    ├── uploads/            ← Uploaded files (auto-created, writable)
-    ├── schema.sql          ← Full MySQL schema + seed data
-    └── .htaccess           ← Upload protection + PHP limits
+└── backend/                ← Node/Express API + Supabase
+    ├── api/                ← Legacy PHP files; not used by the Node server
+    ├── server.js           ← API routes, Supabase access, uploads, ZIP exports
+    ├── package.json        ← Backend scripts and dependencies
+    ├── supabase/schema.sql ← Database tables, storage bucket, and catalog seed
+    └── .env.example        ← Supabase/server configuration template
 ```
 
 ---
 
-## Setup with XAMPP + VS Code
+## Setup with Supabase + Node
 
-### Step 1 — Copy to XAMPP
+### Step 1 — Install prerequisites
 
-Copy the entire `notown` folder into your XAMPP `htdocs`:
+Create a Supabase project and open its SQL Editor.
 
-```
-C:\xampp\htdocs\notown\
-```
+### Step 2 — Configure and start the backend
 
-So the paths become:
-```
-C:\xampp\htdocs\notown\frontend\index.html
-C:\xampp\htdocs\notown\backend\api\config.php
-```
-
-### Step 2 — Start XAMPP
-
-Open XAMPP Control Panel → Start **Apache** and **MySQL**.
-
-### Step 3 — Import database
-
-1. Go to `http://localhost/phpmyadmin`
-2. Click **New** → name it `notown` → click **Create**
-3. Click **Import** → choose `notown/backend/schema.sql` → click **Go**
-
-### Step 4 — Configure DB credentials
-
-Open `backend/api/config.php` in VS Code:
-
-```php
-define('DB_HOST', 'localhost');
-define('DB_USER', 'root');
-define('DB_PASS', '');        // default XAMPP = no password
-define('DB_NAME', 'notown');
+```sh
+cd backend
+cp .env.example .env
+npm install
+npm run dev
 ```
 
-### Step 5 — Open the site
+Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and a strong `SESSION_SECRET` in `backend/.env`. Keep the service-role key private and never put it in frontend code. Run [`backend/supabase/schema.sql`](backend/supabase/schema.sql) in the Supabase SQL Editor first; this creates the tables, private `notes` Storage bucket, RPC, and seed catalog.
+
+### Step 3 — Start the frontend
+
+In another terminal:
+
+```sh
+cd frontend
+npm install
+npm run dev
+```
 
 ```
-http://localhost/notown/frontend/index.html
+http://localhost:5173
 ```
 
-That's it. No Node, no npm, no build step required.
+Vite proxies `/api/*` to the backend at `http://localhost:3000`.
+
+### Existing data
+
+The Node backend is configured to use Supabase. Existing records and uploaded files must be imported separately before retiring their previous database. The configured source database was not reachable during this change, so no existing records or files were copied.
 
 ---
 
@@ -130,11 +118,11 @@ Every download — single note or bulk — is delivered as a `.zip`:
 
 | Problem | Fix |
 |---|---|
-| API returns blank / 500 | Check `C:\xampp\apache\logs\error.log` |
-| "Database connection failed" | Ensure MySQL is running; check DB_PASS is `''` |
-| Uploads not saving | Make sure `backend/uploads/` folder exists and is not read-only |
+| API returns blank / 500 | Check the terminal running `npm run dev` |
+| Database connection failed | Check `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `backend/.env`, and run the Supabase schema |
+| Uploads not saving | Confirm the private `notes` Storage bucket exists and the service-role key is valid |
 | Font not loading | Confirm `FunnelDisplay.ttf` is in `frontend/assets/fonts/` |
-| PHP version error | Use XAMPP with PHP 7.4+ |
+| ZIP downloads fail | Confirm the note object exists in the private Supabase `notes` bucket |
 
 ---
 

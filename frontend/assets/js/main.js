@@ -3,20 +3,12 @@
 // ============================================================
 
 // ── API path ──────────────────────────────────────────────
-// Vite dev (port 5173/4173): use /api  → Vite proxies to XAMPP
-// XAMPP direct (port 80):    build path from current URL
+// Vite dev/preview (ports 5173/4173): use /api -> Vite proxies to Node.
+// A separately served frontend talks to the Node API directly.
 const API = (() => {
   const port = location.port;
   if (port === '5173' || port === '4173') return '/api';
-
-  // Direct XAMPP: http://localhost/notown/frontend/page.html
-  //           → http://localhost/notown/backend/api
-  const href = location.href.split('?')[0].split('#')[0];
-  const idx  = href.indexOf('/frontend/');
-  if (idx !== -1) return href.slice(0, idx) + '/backend/api';
-
-  // Fallback
-  return location.origin + '/notown/backend/api';
+  return 'http://localhost:3000/api';
 })();
 
 // Debug: log the resolved API path (remove in production)

@@ -22,11 +22,9 @@ export default defineConfig({
     open: true,   // auto-opens browser on npm run dev
 
     proxy: {
-      // All /api requests → forwarded to your XAMPP PHP backend
-      // XAMPP runs Apache on port 80 by default
+      // All /api requests are forwarded to the Supabase-backed Node server.
       '/api': {
-        target: 'http://localhost/notown/backend/api',
-        rewrite: path => path.replace(/^\/api/, ''),
+        target: 'http://localhost:3000',
         changeOrigin: true,
         secure: false,
       },
