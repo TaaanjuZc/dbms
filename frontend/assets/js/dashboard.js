@@ -66,7 +66,8 @@ async function loadUploads() {
       <td><span class="badge badge-purple">Sem ${n.semester}</span></td>
       <td class="t-small">${n.download_count}</td>
       <td class="t-small t-muted">${timeAgo(n.uploaded_at)}</td>
-      <td><button class="btn btn-sm" style="background:rgba(220,60,60,0.1);color:#C04040;border:1px solid rgba(220,60,60,0.2)" onclick="confirmDel(${n.id},'${esc2(n.title)}')">${icon('trash',14)}</button></td>`;
+      <td><button class="btn btn-sm dashboard-delete-note" type="button" style="background:rgba(220,60,60,0.1);color:#C04040;border:1px solid rgba(220,60,60,0.2)">${icon('trash',14)}</button></td>`;
+    tr.querySelector('.dashboard-delete-note').addEventListener('click', () => confirmDel(n.id, n.title));
     tb.appendChild(tr);
   });
 }
@@ -97,4 +98,3 @@ async function loadDownloads() {
 function confirmDel(id, name) { deleteId=id; document.getElementById('del-name').textContent=name; openModal('del-modal'); }
 function cap(s) { return s.charAt(0).toUpperCase()+s.slice(1); }
 function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-function esc2(s) { return String(s).replace(/'/g,"\\'").replace(/"/g,'&quot;'); }

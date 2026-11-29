@@ -115,7 +115,7 @@
     <!-- Stats -->
     <div class="stats-row anim-fade-up" style="animation-delay:0.3s">
       <div class="stats-cell"><div class="val" id="s-depts">8</div><div class="lbl">Departments</div></div>
-      <div class="stats-cell"><div class="val" id="s-courses">27</div><div class="lbl">Courses</div></div>
+      <div class="stats-cell"><div class="val" id="s-courses">—</div><div class="lbl">Courses</div></div>
       <div class="stats-cell"><div class="val" id="s-notes">—</div><div class="lbl">Notes</div></div>
     </div>
   </div>
@@ -186,6 +186,10 @@
     const data = await apiGet(`${API}/courses.php?action=departments`);
     const grid = document.getElementById('dept-grid');
     const deptIcons = { CSE:'book', EEE:'book', BBA:'book', CE:'book', ME:'book', MATH:'book', PHY:'book', ENG:'book' };
+    if (data.success && Array.isArray(data.departments)) {
+      const courseCount = data.departments.reduce((total, department) => total + (Number(department.course_count) || 0), 0);
+      document.getElementById('s-courses').textContent = courseCount.toLocaleString();
+    }
     if (data.departments && grid) {
       grid.innerHTML = '';
       data.departments.forEach((d, i) => {
