@@ -1,0 +1,14 @@
+{
+  "name": "notown",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "EWU NotesHub application",
+  "scripts": {
+    "start": "node scripts/dev.js",
+    "dev": "node scripts/dev.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

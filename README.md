@@ -43,30 +43,19 @@ notown/
 
 Create a Supabase project and open its SQL Editor.
 
-### Step 2 — Configure and start the backend
+### Step 2 — Configure the backend
+
+Copy `backend/.env.example` to `backend/.env`, then set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and a strong `SESSION_SECRET`. Keep the service-role key private and never put it in frontend code. Run [`backend/supabase/schema.sql`](backend/supabase/schema.sql) in the Supabase SQL Editor; this creates the tables, private `notes` Storage bucket, RPC, and seed catalog.
+
+### Step 3 — Install dependencies and start everything
+
+From the project root, run:
 
 ```sh
-cd backend
-cp .env.example .env
-npm install
-npm run dev
+npm start
 ```
 
-Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and a strong `SESSION_SECRET` in `backend/.env`. Keep the service-role key private and never put it in frontend code. Run [`backend/supabase/schema.sql`](backend/supabase/schema.sql) in the Supabase SQL Editor first; this creates the tables, private `notes` Storage bucket, RPC, and seed catalog.
-
-### Step 3 — Start the frontend
-
-In another terminal:
-
-```sh
-cd frontend
-npm install
-npm run dev
-```
-
-```
-http://localhost:5173
-```
+The root command installs frontend/backend dependencies when they are missing, then starts the Node API and Vite frontend together. Vite opens the site at `http://localhost:5173` and proxies `/api/*` to the backend at `http://localhost:3000`. Press `Ctrl+C` to stop both services.
 
 Vite proxies `/api/*` to the backend at `http://localhost:3000`.
 
